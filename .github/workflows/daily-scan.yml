@@ -1,0 +1,31 @@
+name: Elliott Wave Daily Scan (Per-Index Parallel)
+
+on:
+  schedule:
+    - cron: "0 12 * * 1-5"   # ~7am ET on weekdays
+  workflow_dispatch: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        index_choice: [SP500, NASDAQ100, DOW30, SP400, SP600]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scanner for ${{ matrix.index_choice }}
+        env:
+          INDEX_CHOICE: ${{ matrix.index_choice }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python run_scanner.py
